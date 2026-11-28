@@ -21,6 +21,13 @@ namespace Armanya.Gameplay
         [Header("Game Over")]
         [SerializeField] string menuSceneName = "Menu_Inicio";
 
+        [Header("Caída Fuera del Mapa")]
+        [Tooltip("Activa Game Over si el jugador cae por debajo del punto más bajo real del mapa.")]
+        [SerializeField] bool checkFallDeath = true;
+        [Tooltip("Unidades extra por debajo del suelo más bajo del mapa antes de activar Game Over.")]
+        [SerializeField] float fallMarginBelowMap = 10f;
+
+        float dynamicFallDeathY = -60f;
         HealthSystem healthSystem;
         Damageable damageable;
         HealthUI healthUI;
@@ -78,10 +85,58 @@ namespace Armanya.Gameplay
                 if (d != null) d.gameObject.SetActive(false);
             }
 
-            // Desvanecer entrada si venimos de un reload / GameOver
-            if (ScreenFader.Instance != null)
+            // Calcular límite inferior real del mapa actual (para no matar al jugador en pisos subterráneos como Nivel 3)
+            ComputeDynamicFallLimit();
+
+            // Desvanecer entrada si venimos de un reload / GameOver (solo si ya existe un ScreenFader)
+            var existingFader = FindFirstObjectByType<ScreenFader>();
+            if (existingFader != null)
             {
                 StartCoroutine(ScreenFader.FadeSceneIn());
+            }
+        }
+
+        void ComputeDynamicFallLimit()
+        {
+            float lowestY = transform.position.y - 25f;
+            bool foundTilemap = false;
+
+            var tilemaps = FindObjectsByType<UnityEngine.Tilemaps.TilemapCollider2D>(FindObjectsSortMode.None);
+            foreach (var tm in tilemaps)
+            {
+                if (tm == null) continue;
+                float minY = tm.bounds.min.y;
+                if (!foundTilemap || minY < lowestY)
+                {
+                    lowestY = minY;
+                    foundTilemap = true;
+                }
+            }
+
+            var composites = FindObjectsByType<CompositeCollider2D>(FindObjectsSortMode.None);
+            foreach (var comp in composites)
+            {
+                if (comp == null) continue;
+                float minY = comp.bounds.min.y;
+                if (!foundTilemap || minY < lowestY)
+                {
+                    lowestY = minY;
+                    foundTilemap = true;
+                }
+            }
+
+            dynamicFallDeathY = lowestY - fallMarginBelowMap;
+        }
+
+        void Update()
+        {
+            if (isGameOver) return;
+
+            // Detectar si el héroe cae al vacío por debajo del suelo más bajo del mapa
+            if (checkFallDeath && transform.position.y < dynamicFallDeathY)
+            {
+                Debug.Log($"[{name}] Cayó al vacío (Y = {transform.position.y:F1} < {dynamicFallDeathY:F1}). Activando Game Over...", this);
+                TriggerGameOver();
             }
         }
 
@@ -179,7 +234,7 @@ namespace Armanya.Gameplay
 
         IEnumerator GameOverRoutine()
         {
-            Debug.Log("[Armanya] ¡GAME OVER! Mostrando pantalla de Game Over de 2D Gamekit...", this);
+            Debug.Log("[Armanya] ¡GAME OVER! Mostrando pantalla de Game Over...", this);
 
             // 1. Desactivar control del jugador
             var ctrl = GetComponent<Armanya.Player.PlayerController2D>();
@@ -189,16 +244,54 @@ namespace Armanya.Gameplay
             var rb = GetComponent<Rigidbody2D>();
             if (rb != null) rb.linearVelocity = Vector2.zero;
 
-            // 2. Fundido con pantalla GAME OVER de 2D Gamekit
-            if (ScreenFader.Instance != null)
+            // 2. Personalizar imagen de Game Over (reemplazar Ellen por el héroe de Armanya o Ankea)
+            CustomizeGameOverVisuals();
+
+            // 3. Fundido con pantalla GAME OVER (solo si existe ScreenFader en la escena)
+            var existingFader = FindFirstObjectByType<ScreenFader>();
+            if (existingFader != null)
             {
                 yield return StartCoroutine(ScreenFader.FadeSceneOut(ScreenFader.FadeType.GameOver));
             }
 
-            // 3. Mostrar botones interactivos para Reintentar o Salir del Nivel
+            // 4. Mostrar botones interactivos para Reintentar o Salir del Nivel
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
             showGameOverButtons = true;
+        }
+
+        void CustomizeGameOverVisuals()
+        {
+            var sf = FindFirstObjectByType<ScreenFader>();
+            if (sf == null || sf.gameOverCanvasGroup == null) return;
+
+            Sprite heroSprite = null;
+            var heroSr = GetComponentInChildren<SpriteRenderer>();
+            if (heroSr != null && heroSr.sprite != null) heroSprite = heroSr.sprite;
+
+            var images = sf.gameOverCanvasGroup.GetComponentsInChildren<UnityEngine.UI.Image>(true);
+            foreach (var img in images)
+            {
+                if (img == null) continue;
+                string objName = img.gameObject.name.ToLowerInvariant();
+                bool isPortrait = objName.Contains("ellen") || objName.Contains("portrait") ||
+                                  (img.sprite != null && img.sprite.name.ToLowerInvariant().Contains("ellen"));
+
+                if (isPortrait)
+                {
+                    if (heroSprite != null)
+                    {
+                        img.sprite = heroSprite;
+                        img.color = new Color(0.95f, 0.45f, 0.45f, 1f); // Tinte rojizo de derrota
+                        img.preserveAspect = true;
+                        img.gameObject.SetActive(true);
+                    }
+                    else
+                    {
+                        img.gameObject.SetActive(false);
+                    }
+                }
+            }
         }
 
         void OnGUI()
@@ -231,6 +324,8 @@ namespace Armanya.Gameplay
             if (GUI.Button(new Rect(startX, posY, btnW, btnH), "Volver a Intentar", retryStyle))
             {
                 showGameOverButtons = false;
+                Time.timeScale = 1f;
+                ResetScreenFader();
                 var activeScene = SceneManager.GetActiveScene();
                 SceneManager.LoadScene(activeScene.buildIndex);
             }
@@ -238,12 +333,39 @@ namespace Armanya.Gameplay
             if (GUI.Button(new Rect(startX + btnW + spacing, posY, btnW, btnH), "Salir del Nivel", exitStyle))
             {
                 showGameOverButtons = false;
-                if (GameManager.Instance != null)
+                Time.timeScale = 1f;
+                ResetScreenFader();
+
+                if (Application.CanStreamedLevelBeLoaded("Menu_Inicio"))
+                    SceneManager.LoadScene("Menu_Inicio");
+                else if (GameManager.Instance != null)
                     GameManager.Instance.LoadMenu();
-                else if (Application.CanStreamedLevelBeLoaded(menuSceneName))
-                    SceneManager.LoadScene(menuSceneName);
                 else
                     SceneManager.LoadScene(0);
+            }
+        }
+
+        void ResetScreenFader()
+        {
+            var sf = FindFirstObjectByType<ScreenFader>();
+            if (sf == null) return;
+            if (sf.gameOverCanvasGroup != null)
+            {
+                sf.gameOverCanvasGroup.alpha = 0f;
+                sf.gameOverCanvasGroup.blocksRaycasts = false;
+                sf.gameOverCanvasGroup.gameObject.SetActive(false);
+            }
+            if (sf.faderCanvasGroup != null)
+            {
+                sf.faderCanvasGroup.alpha = 0f;
+                sf.faderCanvasGroup.blocksRaycasts = false;
+                sf.faderCanvasGroup.gameObject.SetActive(false);
+            }
+            if (sf.loadingCanvasGroup != null)
+            {
+                sf.loadingCanvasGroup.alpha = 0f;
+                sf.loadingCanvasGroup.blocksRaycasts = false;
+                sf.loadingCanvasGroup.gameObject.SetActive(false);
             }
         }
     }

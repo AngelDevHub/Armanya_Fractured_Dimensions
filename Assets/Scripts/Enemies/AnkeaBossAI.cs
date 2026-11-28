@@ -148,6 +148,12 @@ namespace Armanya.Enemies
             if (GUI.Button(new Rect(x + (w * 0.5f) + (gap * 0.5f), btnY, btnW, btnH), "Volver al Menú"))
             {
                 Time.timeScale = 1f;
+                var sf = FindFirstObjectByType<Gamekit2D.ScreenFader>();
+                if (sf != null)
+                {
+                    if (sf.gameOverCanvasGroup != null) sf.gameOverCanvasGroup.gameObject.SetActive(false);
+                    if (sf.faderCanvasGroup != null) sf.faderCanvasGroup.gameObject.SetActive(false);
+                }
                 SceneManager.LoadScene("Menu_Inicio");
             }
         }

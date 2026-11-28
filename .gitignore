@@ -34,9 +34,15 @@ ExportedObj/
 *.opendb
 *.VC.db
 
-# Third-party sample package & local tooling
+# Third-party sample package & local tooling (ignoring bulk assets, tracking specific bugfixes)
 Assets/2DGamekit/
 Assets/2DGamekit.meta
+!Assets/2DGamekit/Scripts/Objects/HealthPickup.cs
+!Assets/2DGamekit/Scripts/SceneManagement/TransitionPoint.cs
+!Assets/2DGamekit/Scripts/SceneManagement/ScreenFader.cs
+!Assets/2DGamekit/Scripts/UI/KeyUI.cs
+!Assets/2DGamekit/Scripts/Utility/DialogueCanvasController.cs
+!Assets/2DGamekit/Prefabs/SceneControl/ScreenFader.prefab
 Assets/Welcome/
 Assets/Welcome.meta
 Tools/
@@ -46,11 +52,18 @@ Tools/
 *.pdb.meta
 *.mdb.meta
 
-# Builds
+# Builds, WebGL exports & Archives
 *.apk
 *.aab
 *.unitypackage
 *.app
+*.zip
+*.7z
+*.rar
+*.tar.gz
+JuegoWebGL/
+[Bb]uild*/
+[Ee]xport*/
 
 # OS generated
 .DS_Store

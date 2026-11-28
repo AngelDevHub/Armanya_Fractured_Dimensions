@@ -32,6 +32,13 @@ namespace Armanya.UI
 
         void Start()
         {
+            Time.timeScale = 1f;
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+
+            // Asegurar que ScreenFader persistente de 2DGamekit no tape el menú de selección de personajes
+            ClearScreenFaderOverlay();
+
             EnsureGameManagerExists();
 
             if (angusButton != null) angusButton.onClick.AddListener(OnSelectAngus);
@@ -44,6 +51,31 @@ namespace Armanya.UI
                 GameManager.Instance.OnProgressChanged += RefreshUI;
 
             RefreshUI();
+        }
+
+        void ClearScreenFaderOverlay()
+        {
+            var sf = FindFirstObjectByType<Gamekit2D.ScreenFader>();
+            if (sf == null) return;
+
+            if (sf.gameOverCanvasGroup != null)
+            {
+                sf.gameOverCanvasGroup.alpha = 0f;
+                sf.gameOverCanvasGroup.blocksRaycasts = false;
+                sf.gameOverCanvasGroup.gameObject.SetActive(false);
+            }
+            if (sf.faderCanvasGroup != null)
+            {
+                sf.faderCanvasGroup.alpha = 0f;
+                sf.faderCanvasGroup.blocksRaycasts = false;
+                sf.faderCanvasGroup.gameObject.SetActive(false);
+            }
+            if (sf.loadingCanvasGroup != null)
+            {
+                sf.loadingCanvasGroup.alpha = 0f;
+                sf.loadingCanvasGroup.blocksRaycasts = false;
+                sf.loadingCanvasGroup.gameObject.SetActive(false);
+            }
         }
 
         void OnDestroy()
