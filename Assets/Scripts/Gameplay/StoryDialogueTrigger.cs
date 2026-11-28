@@ -28,12 +28,29 @@ namespace Armanya.Gameplay
         [Header("Diálogos")]
         [SerializeField] DialogueLine[] lines;
 
+        /// <summary>
+        /// True únicamente mientras se están mostrando los mensajes iniciales del nivel.
+        /// Bloquea salto/movimiento/ataque y protege al jugador de daño enemigo hasta terminar la intro.
+        /// </summary>
+        public static bool IsIntroDialogueActive { get; private set; }
+
         int currentLineIndex = -1;
         bool isShowing;
+        bool currentIsIntro;
         Texture2D cachedPortraitTex;
+
+        void OnDestroy()
+        {
+            if (currentIsIntro)
+            {
+                currentIsIntro = false;
+                IsIntroDialogueActive = false;
+            }
+        }
 
         void Start()
         {
+            IsIntroDialogueActive = false;
             if (showAtLevelStart && lines != null && lines.Length > 0)
                 StartCoroutine(ShowDelayed());
         }
@@ -41,15 +58,36 @@ namespace Armanya.Gameplay
         IEnumerator ShowDelayed()
         {
             yield return new WaitForSeconds(startDelay);
-            StartDialogue();
+            StartDialogue(isIntro: true);
         }
 
-        public void StartDialogue()
+        public void StartDialogue() => StartDialogue(isIntro: false);
+
+        public void StartDialogue(bool isIntro)
         {
             if (lines == null || lines.Length == 0) return;
             currentLineIndex = 0;
             isShowing = true;
+            currentIsIntro = isIntro;
+            if (isIntro) IsIntroDialogueActive = true;
             UpdatePortraitTexture();
+        }
+
+        /// <summary>Muestra un diálogo narrativo al instante (usado por las Pistas Principales al recogerlas).</summary>
+        public static void ShowQuickDialogue(DialogueLine[] customLines)
+        {
+            if (customLines == null || customLines.Length == 0) return;
+
+            var existing = FindFirstObjectByType<StoryDialogueTrigger>();
+            if (existing == null)
+            {
+                var go = new GameObject("[Armanya_StoryDialogue_Runtime]");
+                existing = go.AddComponent<StoryDialogueTrigger>();
+                existing.showAtLevelStart = false;
+            }
+
+            existing.lines = customLines;
+            existing.StartDialogue(isIntro: false);
         }
 
         void Update()
@@ -62,13 +100,14 @@ namespace Armanya.Gameplay
 
             bool advance = kb.spaceKey.wasPressedThisFrame ||
                            kb.enterKey.wasPressedThisFrame ||
+                           kb.numpadEnterKey.wasPressedThisFrame ||
                            kb.eKey.wasPressedThisFrame ||
                            kb.escapeKey.wasPressedThisFrame ||
                            (mouse != null && mouse.leftButton.wasPressedThisFrame);
 
             if (kb.escapeKey.wasPressedThisFrame)
             {
-                isShowing = false;
+                EndDialogue();
                 return;
             }
 
@@ -77,12 +116,22 @@ namespace Armanya.Gameplay
                 currentLineIndex++;
                 if (currentLineIndex >= lines.Length)
                 {
-                    isShowing = false;
+                    EndDialogue();
                 }
                 else
                 {
                     UpdatePortraitTexture();
                 }
+            }
+        }
+
+        void EndDialogue()
+        {
+            isShowing = false;
+            if (currentIsIntro)
+            {
+                currentIsIntro = false;
+                IsIntroDialogueActive = false;
             }
         }
 

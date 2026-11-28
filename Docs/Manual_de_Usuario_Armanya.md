@@ -39,6 +39,7 @@ Cuando una fuerza extraterrestre ataca y aparentemente abduce a Ankea, una onda 
 | **Poder Secreto / Restauración** | `K` o `Clic Derecho` | Activa el poder especial para aturdir enemigos y **restaurar objetos del entorno** (bombas de agua, barricadas, consolas, generadores). |
 | **Cruzar Portal Dimensional** | `S` (o `↓` / `E`) | Al estar frente al portal y tener la pista del nivel, viaja a la siguiente dimensión. |
 | **Cambio Tag-Team (Nivel 4)** | `1`, `2`, `3` | Alterna en tiempo real entre **Angus (1)**, **Anya (2)** y **Aleek (3)** en las Ruinas Finales. |
+| **Menú de Pausa (Stop / Reanudar)** | `Escape` o `P` | Detiene el tiempo y el audio; abre el menú con opciones de **Reanudar**, **Reiniciar Nivel** o **Menú Principal**. |
 
 ---
 

@@ -69,6 +69,15 @@ namespace Armanya.Player
         // ---------- Entrada ----------
         protected virtual void ReadInput()
         {
+            // Durante los mensajes iniciales del nivel, bloquear movimiento y salto para que Enter/Espacio solo pasen el texto
+            if (Armanya.Gameplay.StoryDialogueTrigger.IsIntroDialogueActive)
+            {
+                MoveInput = 0f;
+                jumpBufferCounter = 0f;
+                jumpHeld = false;
+                return;
+            }
+
             var kb = Keyboard.current;
             if (kb == null) return;
 

@@ -42,6 +42,8 @@ Assets/2DGamekit.meta
 !Assets/2DGamekit/Scripts/SceneManagement/ScreenFader.cs
 !Assets/2DGamekit/Scripts/UI/KeyUI.cs
 !Assets/2DGamekit/Scripts/Utility/DialogueCanvasController.cs
+!Assets/2DGamekit/Scripts/Character/MonoBehaviours/EnemyBehaviour.cs
+!Assets/2DGamekit/Scripts/Character/MonoBehaviours/InputComponent.cs
 !Assets/2DGamekit/Prefabs/SceneControl/ScreenFader.prefab
 Assets/Welcome/
 Assets/Welcome.meta

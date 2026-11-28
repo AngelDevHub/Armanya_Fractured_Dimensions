@@ -76,8 +76,17 @@ namespace Armanya.Gameplay
         {
             cachedPlayerHealth = FindFirstObjectByType<Player.PlayerHealth>();
             EnsureCameraFollowsPlayer();
+            EnsurePauseMenuExists();
             DisableLegacyEllenDialogues();
             SyncKeyUI();
+        }
+
+        void EnsurePauseMenuExists()
+        {
+            if (FindFirstObjectByType<UI.ArmanyaPauseMenu>() == null)
+            {
+                gameObject.AddComponent<UI.ArmanyaPauseMenu>();
+            }
         }
 
         void EnsureCameraFollowsPlayer()
@@ -193,7 +202,7 @@ namespace Armanya.Gameplay
                     alignment = TextAnchor.MiddleRight,
                     normal = { textColor = new Color(1f, 0.95f, 0.65f, 1f) }
                 };
-                GUI.Box(new Rect(Screen.width - 195, 62, 180, 28), $"Puntaje: {CurrentScore} pts  ", scoreStyle);
+                GUI.Box(new Rect(Screen.width - 195, 92, 180, 28), $"Puntaje: {CurrentScore} pts  ", scoreStyle);
             }
 
             // 2. Aviso visual llamativo al recoger vida, orbes o pistas

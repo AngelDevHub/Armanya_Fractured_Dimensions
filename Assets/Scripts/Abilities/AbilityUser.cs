@@ -44,6 +44,9 @@ namespace Armanya.Abilities
 
         protected virtual void Update()
         {
+            // No disparar ni usar habilidades al hacer clic/pulsar teclas durante el diálogo inicial del nivel
+            if (StoryDialogueTrigger.IsIntroDialogueActive) return;
+
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null) return;

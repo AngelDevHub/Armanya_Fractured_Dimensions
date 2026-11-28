@@ -27,6 +27,8 @@ namespace Armanya.EditorTools
         const string ReusableSwitchPath = "Assets/2DGamekit/Prefabs/Interactables/ReusableSwitch.prefab";
         const string DestructableWallPath = "Assets/2DGamekit/Prefabs/Interactables/DestructableWall.prefab";
         const string DoorPrefabPath = "Assets/2DGamekit/Prefabs/Interactables/Door.prefab";
+        const string InfoPostPrefabPath = "Assets/2DGamekit/Prefabs/Interactables/InfoPost.prefab";
+        const string KeyPrefabPath = "Assets/2DGamekit/Prefabs/Interactables/Key.prefab";
         const string AnkeaPrefabPath = "Assets/Prefabs/Monsters/Ankea_Boss.prefab";
         const string PortalPrefabPath = "Assets/Prefabs/Interactables/Armanya_DimensionPortal.prefab";
 
@@ -388,6 +390,200 @@ namespace Armanya.EditorTools
                 "Tu compuerta oficial de Armanya (CompuertaLaser_Nexo) y tus plataformas siguen intactas.",
                 "¡Perfecto!"
             );
+        }
+
+        [MenuItem("Armanya/GDD 100%/6. Separar Pistas Principales (Diálogo) + 3 Llaves en Niveles 1-3", false, 217)]
+        public static void SeparateStoryCluesAndThreeKeys()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                EditorUtility.DisplayDialog("Modo Play activo", "Detén el botón Play antes de modificar las escenas.", "Entendido");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            string originalScene = SceneManager.GetActiveScene().path;
+
+            ConfigureClueAndKeysInScene(
+                Level1Path,
+                "Bitácora Hídrica",
+                LoreClueId.BitacoraHidrica,
+                "Angus",
+                "Assets/Art/Sprites/Players/Angus_Portrait.png",
+                new Color(0.35f, 0.9f, 1f, 1f),
+                new[]
+                {
+                    "¡Encontré la Bitácora Hídrica de la represa! Los registros no coinciden con una sequía natural...",
+                    "Alguien selló manualmente las válvulas del Sector 4 con códigos de acceso internos. La sequía de Armanya fue provocada intencionalmente."
+                }
+            );
+
+            ConfigureClueAndKeysInScene(
+                Level2Path,
+                "Manifiesto Roto",
+                LoreClueId.ManifiestoRoto,
+                "Anya",
+                "Assets/Art/Sprites/Players/Anya_Portrait.png",
+                new Color(0.95f, 0.45f, 1f, 1f),
+                new[]
+                {
+                    "Aquí está el Manifiesto Roto... Estos papeles prueban que los disturbios del Distrito Caos no fueron espontáneos.",
+                    "Alguien desde adentro financió el vandalismo y las barricadas para forzar a la ciudad a despertar de su apatía."
+                }
+            );
+
+            ConfigureClueAndKeysInScene(
+                Level3Path,
+                "Consola Central",
+                LoreClueId.ConsolaCentral,
+                "Aleek",
+                "Assets/Art/Sprites/Players/Aleek_Portrait.png",
+                new Color(0.25f, 1f, 0.85f, 1f),
+                new[]
+                {
+                    "Logré descifrar la matriz de la Consola Central... Espera, esto no puede ser cierto.",
+                    "Las coordenadas de la invasión alienígena fueron transmitidas desde Armanya bajo el usuario: ANKEA_01. Ankea nunca fue la víctima."
+                }
+            );
+
+            if (!string.IsNullOrEmpty(originalScene))
+                EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
+
+            EditorUtility.DisplayDialog(
+                "Pistas y 3 Llaves Configuradas",
+                "En los Niveles 1, 2 y 3 ahora:\n\n" +
+                "• La Pista Principal (Bitácora Hídrica / Manifiesto Roto / Consola Central) tiene forma de terminal luminoso distinto a las llaves y abre su diálogo narrativo al tocarla.\n" +
+                "• Se aseguró que haya 3 Llaves Dimensionales aparte para llenar los 3 espacios de llaves del HUD.\n\n" +
+                "Puedes mover la nueva 'Llave_Dimensional_1' o la Pista a la posición exacta que prefieras.",
+                "¡Excelente!"
+            );
+        }
+
+        static void ConfigureClueAndKeysInScene(
+            string scenePath,
+            string storyClueName,
+            LoreClueId clueId,
+            string speaker,
+            string portraitPath,
+            Color storyTint,
+            string[] messages)
+        {
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var defaultMat = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            Sprite terminalSprite = ExtractFirstSpriteFromPrefab(InfoPostPrefabPath);
+            Sprite keySprite = ExtractFirstSpriteFromPrefab(KeyPrefabPath);
+            Sprite portrait = AssetDatabase.LoadAssetAtPath<Sprite>(portraitPath);
+
+            // 1. Buscar la pista principal existente y listar todas las llaves existentes
+            LoreClue storyClue = null;
+            var allClues = Object.FindObjectsByType<LoreClue>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var keyClues = new System.Collections.Generic.List<LoreClue>();
+
+            foreach (var c in allClues)
+            {
+                if (c == null) continue;
+                string n = c.gameObject.name.ToLowerInvariant();
+                if (n.Contains("bit") || n.Contains("manifiesto") || n.Contains("consola") || n == storyClueName.ToLowerInvariant())
+                {
+                    storyClue = c;
+                }
+                else
+                {
+                    keyClues.Add(c);
+                }
+            }
+
+            Vector3 anchor = GetPlayerAnchorPosition();
+            if (storyClue == null)
+            {
+                var go = new GameObject(storyClueName);
+                go.transform.position = anchor + new Vector3(10f, 1f, 0f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sortingOrder = 7;
+                var col = go.AddComponent<BoxCollider2D>();
+                col.isTrigger = true;
+                col.size = new Vector2(1.8f, 2.2f);
+                storyClue = go.AddComponent<LoreClue>();
+            }
+
+            // Darle aspecto distinto (terminal / monolito brillante, NO llave)
+            var storySr = storyClue.GetComponentInChildren<SpriteRenderer>();
+            if (storySr != null)
+            {
+                if (terminalSprite != null) storySr.sprite = terminalSprite;
+                storySr.color = storyTint;
+                if (defaultMat != null) storySr.sharedMaterial = defaultMat;
+                storySr.sortingOrder = 7;
+            }
+
+            // Configurar como pista narrativa aparte con diálogo
+            var so = new SerializedObject(storyClue);
+            so.FindProperty("clueName").stringValue = storyClueName;
+            so.FindProperty("countsAsHudKey").boolValue = false;
+            so.FindProperty("storyClueId").enumValueIndex = (int)clueId;
+            so.FindProperty("dialogueSpeaker").stringValue = speaker;
+            so.FindProperty("dialoguePortrait").objectReferenceValue = portrait;
+            so.FindProperty("minDisplayScale").floatValue = 1.35f;
+
+            var msgProp = so.FindProperty("dialogueMessages");
+            msgProp.arraySize = messages.Length;
+            for (int i = 0; i < messages.Length; i++)
+                msgProp.GetArrayElementAtIndex(i).stringValue = messages[i];
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 2. Unificar todas las llaves existentes (renombrar LoreClue_2/3 -> Llave_Dimensional_1/2/3 con sprite dorado)
+            for (int i = 0; i < keyClues.Count; i++)
+            {
+                int idx = i + 1;
+                var k = keyClues[i];
+                k.gameObject.name = $"Llave_Dimensional_{idx}";
+
+                var sr = k.GetComponentInChildren<SpriteRenderer>();
+                if (sr == null) sr = k.gameObject.AddComponent<SpriteRenderer>();
+                if (keySprite != null) sr.sprite = keySprite;
+                sr.color = new Color(1f, 0.9f, 0.35f, 1f);
+                sr.sortingOrder = 7;
+                if (defaultMat != null) sr.sharedMaterial = defaultMat;
+
+                var kso = new SerializedObject(k);
+                kso.FindProperty("clueName").stringValue = $"Llave Dimensional {idx}";
+                kso.FindProperty("countsAsHudKey").boolValue = true;
+                kso.FindProperty("minDisplayScale").floatValue = 1.25f;
+                kso.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // 3. Crear las llaves que falten hasta completar 3 exactas
+            int keyCount = keyClues.Count;
+            while (keyCount < 3)
+            {
+                keyCount++;
+                string keyObjName = $"Llave_Dimensional_{keyCount}";
+                GameObject keyGo = new GameObject(keyObjName);
+                keyGo.transform.position = storyClue.transform.position + new Vector3(-3.5f * keyCount, 0.8f, 0f);
+
+                var sr = keyGo.AddComponent<SpriteRenderer>();
+                sr.sprite = keySprite;
+                sr.color = new Color(1f, 0.9f, 0.35f, 1f);
+                sr.sortingOrder = 7;
+                if (defaultMat != null) sr.sharedMaterial = defaultMat;
+
+                var col = keyGo.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.7f;
+
+                var clueComp = keyGo.AddComponent<LoreClue>();
+                var kso = new SerializedObject(clueComp);
+                kso.FindProperty("clueName").stringValue = $"Llave Dimensional {keyCount}";
+                kso.FindProperty("countsAsHudKey").boolValue = true;
+                kso.FindProperty("minDisplayScale").floatValue = 1.25f;
+                kso.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
         }
 
         static Vector3 EnsurePortalInScene(string scenePath, string nextScene, LoreClueId clueId)
