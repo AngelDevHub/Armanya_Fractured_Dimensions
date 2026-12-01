@@ -134,7 +134,7 @@ namespace Armanya.CameraSystem
 
         void TryFindPlayerTarget()
         {
-            var pc = FindFirstObjectByType<Armanya.Player.PlayerController2D>();
+            var pc = FindAnyObjectByType<Armanya.Player.PlayerController2D>();
             if (pc != null) target = pc.transform;
         }
 

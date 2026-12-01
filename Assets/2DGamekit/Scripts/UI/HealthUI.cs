@@ -18,11 +18,11 @@ namespace Gamekit2D
         {
             if (representedDamageable == null)
             {
-                var p2d = FindFirstObjectByType<Armanya.Player.PlayerController2D>();
+                var p2d = FindAnyObjectByType<Armanya.Player.PlayerController2D>();
                 if (p2d != null) representedDamageable = p2d.GetComponent<Damageable>();
                 if (representedDamageable == null)
                 {
-                    var pc = FindFirstObjectByType<PlayerCharacter>();
+                    var pc = FindAnyObjectByType<PlayerCharacter>();
                     if (pc != null) representedDamageable = pc.damageable;
                 }
             }

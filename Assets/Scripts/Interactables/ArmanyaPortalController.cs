@@ -125,7 +125,7 @@ namespace Armanya.Interactables
 
         void OnGUI()
         {
-            if (!playerInside || !requireInteractKey) return;
+            if (!playerInside || !requireInteractKey || UI.ArmanyaCinematicPlayer.IsPlaying) return;
 
             Vector3 screenPos = Camera.main != null
                 ? Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 1.8f)

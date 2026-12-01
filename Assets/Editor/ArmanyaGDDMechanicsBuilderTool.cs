@@ -175,7 +175,7 @@ namespace Armanya.EditorTools
             var scene = EditorSceneManager.OpenScene(Level4Path, OpenSceneMode.Single);
 
             // 1. Encontrar jugador base existente en la escena para clonar su configuración exacta (física, colliders, puente de vida)
-            var basePlayer = Object.FindFirstObjectByType<PlayerController2D>(FindObjectsInactive.Include);
+            var basePlayer = Object.FindAnyObjectByType<PlayerController2D>(FindObjectsInactive.Include);
             if (basePlayer == null)
             {
                 Debug.LogError("[Armanya GDD] No se encontró ningún PlayerController2D base en Level4_RuinasFinales.");
@@ -206,14 +206,14 @@ namespace Armanya.EditorTools
             }
 
             // 2. Configurar TagTeamManager
-            var tagManager = Object.FindFirstObjectByType<TagTeamManager>(FindObjectsInactive.Include);
+            var tagManager = Object.FindAnyObjectByType<TagTeamManager>(FindObjectsInactive.Include);
             if (tagManager == null)
             {
                 var go = new GameObject("TagTeamManager");
                 tagManager = go.AddComponent<TagTeamManager>();
             }
 
-            var camFollow = Object.FindFirstObjectByType<CameraFollow2D>(FindObjectsInactive.Include);
+            var camFollow = Object.FindAnyObjectByType<CameraFollow2D>(FindObjectsInactive.Include);
             var so = new SerializedObject(tagManager);
             var heroesProp = so.FindProperty("heroes");
             heroesProp.arraySize = 3;
@@ -231,8 +231,8 @@ namespace Armanya.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // 3. Asegurar Ankea_Boss en la escena y conectarla a FractureGeneratorManager
-            var genManager = Object.FindFirstObjectByType<FractureGeneratorManager>(FindObjectsInactive.Include);
-            var ankea = Object.FindFirstObjectByType<AnkeaBossAI>(FindObjectsInactive.Include);
+            var genManager = Object.FindAnyObjectByType<FractureGeneratorManager>(FindObjectsInactive.Include);
+            var ankea = Object.FindAnyObjectByType<AnkeaBossAI>(FindObjectsInactive.Include);
             if (ankea == null)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AnkeaPrefabPath);
@@ -255,7 +255,7 @@ namespace Armanya.EditorTools
 
             // 4. Asegurar materiales visibles URP 2D en los Generadores de Fractura
             var defaultSpriteMat = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
-            var gens = Object.FindObjectsByType<FractureGenerator>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var gens = Object.FindObjectsByType<FractureGenerator>(FindObjectsInactive.Include);
             foreach (var g in gens)
             {
                 var sr = g.GetComponent<SpriteRenderer>();
@@ -288,7 +288,7 @@ namespace Armanya.EditorTools
             if (!string.IsNullOrEmpty(originalScene))
                 EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
 
-            var currentPortal = Object.FindFirstObjectByType<ArmanyaPortalController>(FindObjectsInactive.Include);
+            var currentPortal = Object.FindAnyObjectByType<ArmanyaPortalController>(FindObjectsInactive.Include);
             if (currentPortal != null)
             {
                 Selection.activeGameObject = currentPortal.gameObject;
@@ -332,7 +332,7 @@ namespace Armanya.EditorTools
             }
 
             Vector3 pos = EnsurePortalInOpenScene(scene, nextScene, clue);
-            var currentPortal = Object.FindFirstObjectByType<ArmanyaPortalController>(FindObjectsInactive.Include);
+            var currentPortal = Object.FindAnyObjectByType<ArmanyaPortalController>(FindObjectsInactive.Include);
             if (currentPortal != null)
             {
                 Selection.activeGameObject = currentPortal.gameObject;
@@ -358,7 +358,7 @@ namespace Armanya.EditorTools
             var scene = SceneManager.GetActiveScene();
             int disabledCount = 0;
 
-            var allTransforms = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var allTransforms = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude);
             foreach (var t in allTransforms)
             {
                 if (t == null || t.gameObject == null) continue;
@@ -478,7 +478,7 @@ namespace Armanya.EditorTools
 
             // 1. Buscar la pista principal existente y listar todas las llaves existentes
             LoreClue storyClue = null;
-            var allClues = Object.FindObjectsByType<LoreClue>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var allClues = Object.FindObjectsByType<LoreClue>(FindObjectsInactive.Include);
             var keyClues = new System.Collections.Generic.List<LoreClue>();
 
             foreach (var c in allClues)
@@ -594,7 +594,7 @@ namespace Armanya.EditorTools
 
         static Vector3 EnsurePortalInOpenScene(Scene scene, string nextScene, LoreClueId clueId)
         {
-            var existing = Object.FindFirstObjectByType<ArmanyaPortalController>(FindObjectsInactive.Include);
+            var existing = Object.FindAnyObjectByType<ArmanyaPortalController>(FindObjectsInactive.Include);
             GameObject portalObj = existing != null ? existing.gameObject : null;
 
             if (portalObj == null)
@@ -687,7 +687,7 @@ namespace Armanya.EditorTools
 
         static Vector3 GetPlayerAnchorPosition()
         {
-            var pc = Object.FindFirstObjectByType<PlayerController2D>(FindObjectsInactive.Include);
+            var pc = Object.FindAnyObjectByType<PlayerController2D>(FindObjectsInactive.Include);
             return pc != null ? pc.transform.position : Vector3.zero;
         }
 

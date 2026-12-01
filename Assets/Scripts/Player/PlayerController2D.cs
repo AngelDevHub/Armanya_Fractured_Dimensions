@@ -69,8 +69,9 @@ namespace Armanya.Player
         // ---------- Entrada ----------
         protected virtual void ReadInput()
         {
-            // Durante los mensajes iniciales del nivel, bloquear movimiento y salto para que Enter/Espacio solo pasen el texto
-            if (Armanya.Gameplay.StoryDialogueTrigger.IsIntroDialogueActive)
+            // Bloquear movimiento y salto durante cinemáticas o durante los mensajes iniciales del nivel
+            if (Armanya.Gameplay.StoryDialogueTrigger.IsIntroDialogueActive ||
+                Armanya.UI.ArmanyaCinematicPlayer.ShouldBlockGameplayInput)
             {
                 MoveInput = 0f;
                 jumpBufferCounter = 0f;

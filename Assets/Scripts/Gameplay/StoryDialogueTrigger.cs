@@ -25,6 +25,8 @@ namespace Armanya.Gameplay
         [SerializeField] float startDelay = 0.5f;
         [SerializeField] bool pausePlayerMovement = false;
 
+        public bool PausePlayerMovement => pausePlayerMovement;
+
         [Header("Diálogos")]
         [SerializeField] DialogueLine[] lines;
 
@@ -57,6 +59,11 @@ namespace Armanya.Gameplay
 
         IEnumerator ShowDelayed()
         {
+            // Esperar un frame para que GameSession arranque la cinemática del nivel si aplica
+            yield return null;
+            while (UI.ArmanyaCinematicPlayer.IsPlaying)
+                yield return null;
+
             yield return new WaitForSeconds(startDelay);
             StartDialogue(isIntro: true);
         }
@@ -78,7 +85,7 @@ namespace Armanya.Gameplay
         {
             if (customLines == null || customLines.Length == 0) return;
 
-            var existing = FindFirstObjectByType<StoryDialogueTrigger>();
+            var existing = FindAnyObjectByType<StoryDialogueTrigger>();
             if (existing == null)
             {
                 var go = new GameObject("[Armanya_StoryDialogue_Runtime]");
@@ -92,7 +99,7 @@ namespace Armanya.Gameplay
 
         void Update()
         {
-            if (!isShowing) return;
+            if (!isShowing || UI.ArmanyaCinematicPlayer.ShouldBlockGameplayInput) return;
 
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -153,7 +160,7 @@ namespace Armanya.Gameplay
 
         void OnGUI()
         {
-            if (!isShowing || currentLineIndex < 0 || currentLineIndex >= lines.Length) return;
+            if (!isShowing || UI.ArmanyaCinematicPlayer.IsPlaying || currentLineIndex < 0 || currentLineIndex >= lines.Length) return;
 
             var line = lines[currentLineIndex];
 

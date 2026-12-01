@@ -113,7 +113,7 @@ namespace Armanya.Interactables
 
         void OnGUI()
         {
-            if (Time.time > popupUntil || string.IsNullOrEmpty(activePopupText)) return;
+            if (Time.time > popupUntil || string.IsNullOrEmpty(activePopupText) || UI.ArmanyaCinematicPlayer.IsPlaying) return;
 
             if (popupStyle == null)
             {

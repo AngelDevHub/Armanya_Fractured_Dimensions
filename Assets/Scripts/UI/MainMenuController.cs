@@ -30,6 +30,22 @@ namespace Armanya.UI
         [Header("Opcional: Reiniciar progreso")]
         [SerializeField] Button resetProgressButton;
 
+        Canvas menuCanvas;
+        bool isMenuVisible = true;
+
+        void Awake()
+        {
+            menuCanvas = GetComponent<Canvas>();
+            if (menuCanvas == null && angusButton != null)
+                menuCanvas = angusButton.GetComponentInParent<Canvas>();
+
+            // Ocultar el panel de selección de personajes ANTES del primer frame si toca reproducir la Introducción
+            if (!ArmanyaCinematicPlayer.HasPlayedGlobalIntro)
+            {
+                SetMenuVisible(false);
+            }
+        }
+
         void Start()
         {
             Time.timeScale = 1f;
@@ -51,11 +67,38 @@ namespace Armanya.UI
                 GameManager.Instance.OnProgressChanged += RefreshUI;
 
             RefreshUI();
+
+            // Reproducir la cinemática de introducción ANTES de entrar al panel de selección de personajes
+            if (!ArmanyaCinematicPlayer.HasPlayedGlobalIntro)
+            {
+                PlayIntroBeforeMenu();
+            }
+            else
+            {
+                SetMenuVisible(true);
+            }
+        }
+
+        void PlayIntroBeforeMenu()
+        {
+            SetMenuVisible(false);
+            ArmanyaCinematicPlayer.Play(ArmanyaCinematicId.Introduccion, () =>
+            {
+                SetMenuVisible(true);
+                RefreshUI();
+            });
+        }
+
+        void SetMenuVisible(bool visible)
+        {
+            isMenuVisible = visible;
+            if (menuCanvas != null)
+                menuCanvas.enabled = visible;
         }
 
         void ClearScreenFaderOverlay()
         {
-            var sf = FindFirstObjectByType<Gamekit2D.ScreenFader>();
+            var sf = FindAnyObjectByType<Gamekit2D.ScreenFader>();
             if (sf == null) return;
 
             if (sf.gameOverCanvasGroup != null)
@@ -132,6 +175,33 @@ namespace Armanya.UI
         public void OnSelectAnya() => GameManager.Instance?.SelectHeroAndPlay(HeroId.Anya);
         public void OnSelectAleek() => GameManager.Instance?.SelectHeroAndPlay(HeroId.Aleek);
         public void OnEnterConvergencePortal() => GameManager.Instance?.LoadFinalRuins();
-        public void OnResetProgress() => GameManager.Instance?.ResetProgress();
+        public void OnResetProgress()
+        {
+            ArmanyaCinematicPlayer.ResetSessionFlags();
+            GameManager.Instance?.ResetProgress();
+        }
+
+        GUIStyle replayIntroBtnStyle;
+
+        void OnGUI()
+        {
+            if (!isMenuVisible || ArmanyaCinematicPlayer.IsPlaying) return;
+
+            if (replayIntroBtnStyle == null)
+            {
+                replayIntroBtnStyle = new GUIStyle(GUI.skin.button)
+                {
+                    fontSize = 13,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter,
+                    normal = { textColor = new Color(0.85f, 0.96f, 1f, 1f) }
+                };
+            }
+
+            if (GUI.Button(new Rect(Screen.width - 175f, 16f, 158f, 32f), "🎬 Ver Intro", replayIntroBtnStyle))
+            {
+                PlayIntroBeforeMenu();
+            }
+        }
     }
 }

@@ -238,7 +238,7 @@ namespace Gamekit2D
             }
             else
             {
-                var pc = FindFirstObjectByType<Armanya.Player.PlayerController2D>();
+                var pc = FindAnyObjectByType<Armanya.Player.PlayerController2D>();
                 if (pc == null) return;
                 playerTransform = pc.transform;
             }

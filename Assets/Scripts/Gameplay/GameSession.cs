@@ -74,16 +74,32 @@ namespace Armanya.Gameplay
 
         void Start()
         {
-            cachedPlayerHealth = FindFirstObjectByType<Player.PlayerHealth>();
+            cachedPlayerHealth = FindAnyObjectByType<Player.PlayerHealth>();
             EnsureCameraFollowsPlayer();
             EnsurePauseMenuExists();
             DisableLegacyEllenDialogues();
             SyncKeyUI();
+            TryPlayLevelIntroCinematic();
+        }
+
+        void TryPlayLevelIntroCinematic()
+        {
+            if (UI.ArmanyaCinematicPlayer.SkipNextLevelIntroOnce)
+            {
+                UI.ArmanyaCinematicPlayer.SkipNextLevelIntroOnce = false;
+                return;
+            }
+
+            string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (UI.ArmanyaCinematicPlayer.TryGetLevelCinematic(sceneName, out var cinematicId))
+            {
+                UI.ArmanyaCinematicPlayer.Play(cinematicId);
+            }
         }
 
         void EnsurePauseMenuExists()
         {
-            if (FindFirstObjectByType<UI.ArmanyaPauseMenu>() == null)
+            if (FindAnyObjectByType<UI.ArmanyaPauseMenu>() == null)
             {
                 gameObject.AddComponent<UI.ArmanyaPauseMenu>();
             }
@@ -91,7 +107,7 @@ namespace Armanya.Gameplay
 
         void EnsureCameraFollowsPlayer()
         {
-            Camera cam = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
+            Camera cam = Camera.main != null ? Camera.main : FindAnyObjectByType<Camera>();
             if (cam == null) return;
 
             var follow = cam.GetComponent<CameraSystem.CameraFollow2D>();
@@ -100,14 +116,14 @@ namespace Armanya.Gameplay
                 follow = cam.gameObject.AddComponent<CameraSystem.CameraFollow2D>();
             }
 
-            var player = FindFirstObjectByType<Player.PlayerController2D>();
+            var player = FindAnyObjectByType<Player.PlayerController2D>();
             if (player != null)
             {
                 follow.SetTarget(player.transform);
             }
 
             // Garantizar que siempre exista exactamente 1 AudioListener activo en la escena
-            var listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+            var listeners = FindObjectsByType<AudioListener>();
             AudioListener activeListener = null;
             foreach (var l in listeners)
             {
@@ -133,14 +149,14 @@ namespace Armanya.Gameplay
         void DisableLegacyEllenDialogues()
         {
             // Apagar definitivamente todos los cuadros de diálogo viejos de Ellen (2DGamekit)
-            var oldDialogs = FindObjectsByType<DialogueCanvasController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var oldDialogs = FindObjectsByType<DialogueCanvasController>(FindObjectsInactive.Include);
             foreach (var d in oldDialogs)
             {
                 if (d != null) d.gameObject.SetActive(false);
             }
 
             // Apagar todos los InfoPost heredados de 2DGamekit para que no vuelvan a abrir mensajes de Ellen al pasar
-            var interactables = FindObjectsByType<InteractOnTrigger2D>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var interactables = FindObjectsByType<InteractOnTrigger2D>(FindObjectsInactive.Include);
             foreach (var trigger in interactables)
             {
                 if (trigger == null) continue;
@@ -192,6 +208,8 @@ namespace Armanya.Gameplay
         // ---------- HUD limpio en esquina superior derecha + aviso de recolección ----------
         void OnGUI()
         {
+            if (UI.ArmanyaCinematicPlayer.IsPlaying) return;
+
             // 1. Puntaje discreto en la esquina superior derecha (justo debajo de los iconos de pistas)
             if (showScoreHud)
             {

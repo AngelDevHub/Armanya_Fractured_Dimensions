@@ -53,7 +53,7 @@ namespace Gamekit2D
                 string objName = gameObject.name.ToLowerInvariant();
                 string rawDest = (newSceneName ?? "").ToLowerInvariant();
                 if (objName.Contains("tozone") || rawDest.Contains("zone") ||
-                    Object.FindFirstObjectByType<Armanya.Interactables.ArmanyaPortalController>() != null)
+                    Object.FindAnyObjectByType<Armanya.Interactables.ArmanyaPortalController>() != null)
                 {
                     Debug.Log($"[TransitionPoint] Trigger heredado '{gameObject.name}' desactivado para evitar regreso accidental de nivel.");
                     enabled = false;

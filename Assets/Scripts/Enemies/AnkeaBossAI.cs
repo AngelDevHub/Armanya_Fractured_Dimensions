@@ -36,6 +36,7 @@ namespace Armanya.Enemies
         float nextOrbTime;
         float nextColumnTime;
         bool neutralized;
+        bool showVictoryPanel;
         Transform cachedPlayer;
         float nextPlayerScanTime;
         GUIStyle victoryBoxStyle;
@@ -44,7 +45,7 @@ namespace Armanya.Enemies
         {
             startPos = transform.position;
             if (generatorManager == null)
-                generatorManager = FindFirstObjectByType<FractureGeneratorManager>();
+                generatorManager = FindAnyObjectByType<FractureGeneratorManager>();
 
             nextOrbTime = Time.time + 1.5f;
             nextColumnTime = Time.time + 3.0f;
@@ -58,7 +59,12 @@ namespace Armanya.Enemies
             if (AreAllGeneratorsRepaired())
             {
                 neutralized = true;
-                Debug.Log("[Ankea] ★ ¡Los 3 Generadores de Fractura han sido reparados! Ankea detiene sus ataques. ★", this);
+                showVictoryPanel = false;
+                Debug.Log("[Ankea] ★ ¡Los 3 Generadores de Fractura han sido reparados! Reproduciendo cinemática final... ★", this);
+                UI.ArmanyaCinematicPlayer.Play(UI.ArmanyaCinematicId.Final, () =>
+                {
+                    showVictoryPanel = true;
+                });
                 return;
             }
 
@@ -69,7 +75,7 @@ namespace Armanya.Enemies
             if (cachedPlayer == null || !cachedPlayer.gameObject.activeInHierarchy || Time.time >= nextPlayerScanTime)
             {
                 nextPlayerScanTime = Time.time + 0.3f;
-                var pc = FindFirstObjectByType<PlayerController2D>();
+                var pc = FindAnyObjectByType<PlayerController2D>();
                 cachedPlayer = pc != null ? pc.transform : null;
             }
             if (cachedPlayer == null) return;
@@ -102,7 +108,7 @@ namespace Armanya.Enemies
 
         void OnGUI()
         {
-            if (!neutralized) return;
+            if (!neutralized || !showVictoryPanel || UI.ArmanyaCinematicPlayer.IsPlaying) return;
 
             if (victoryBoxStyle == null)
             {
@@ -119,8 +125,8 @@ namespace Armanya.Enemies
 
             int finalScore = GameSession.Instance != null ? GameSession.Instance.CurrentScore : 0;
 
-            float w = Mathf.Min(660f, Screen.width - 40f);
-            float h = 230f;
+            float w = Mathf.Min(680f, Screen.width - 40f);
+            float h = 240f;
             float x = (Screen.width - w) * 0.5f;
             float y = (Screen.height - h) * 0.28f;
 
@@ -134,21 +140,32 @@ namespace Armanya.Enemies
                 victoryBoxStyle
             );
 
-            float btnW = 200f;
+            float btnW = 190f;
             float btnH = 42f;
             float btnY = y + h - btnH - 16f;
-            float gap = 24f;
+            float gap = 16f;
+            float totalBtnsW = btnW * 3f + gap * 2f;
+            float startBtnX = x + (w - totalBtnsW) * 0.5f;
 
-            if (GUI.Button(new Rect(x + (w * 0.5f) - btnW - (gap * 0.5f), btnY, btnW, btnH), "Jugar de Nuevo"))
+            if (GUI.Button(new Rect(startBtnX, btnY, btnW, btnH), "Jugar de Nuevo"))
             {
                 Time.timeScale = 1f;
                 SceneManager.LoadScene("Level1_GrietaArida");
             }
 
-            if (GUI.Button(new Rect(x + (w * 0.5f) + (gap * 0.5f), btnY, btnW, btnH), "Volver al Menú"))
+            if (GUI.Button(new Rect(startBtnX + btnW + gap, btnY, btnW, btnH), "🎬 Ver Final"))
+            {
+                showVictoryPanel = false;
+                UI.ArmanyaCinematicPlayer.Play(UI.ArmanyaCinematicId.Final, () =>
+                {
+                    showVictoryPanel = true;
+                });
+            }
+
+            if (GUI.Button(new Rect(startBtnX + (btnW + gap) * 2f, btnY, btnW, btnH), "Volver al Menú"))
             {
                 Time.timeScale = 1f;
-                var sf = FindFirstObjectByType<Gamekit2D.ScreenFader>();
+                var sf = FindAnyObjectByType<Gamekit2D.ScreenFader>();
                 if (sf != null)
                 {
                     if (sf.gameOverCanvasGroup != null) sf.gameOverCanvasGroup.gameObject.SetActive(false);
@@ -163,7 +180,7 @@ namespace Armanya.Enemies
             if (generatorManager != null)
                 return generatorManager.AllRepaired;
 
-            var gens = FindObjectsByType<FractureGenerator>(FindObjectsSortMode.None);
+            var gens = FindObjectsByType<FractureGenerator>();
             if (gens.Length == 0) return false;
             foreach (var g in gens)
                 if (!g.IsRepaired) return false;

@@ -261,7 +261,7 @@ namespace Armanya.Enemies
         Transform FindActivePlayer()
         {
             // Encuentra siempre al héroe activo (funciona tanto en niveles 1-3 como en Tag-Team del Nivel 4)
-            var ctrl = FindFirstObjectByType<PlayerController2D>();
+            var ctrl = FindAnyObjectByType<PlayerController2D>();
             return ctrl != null ? ctrl.transform : null;
         }
 

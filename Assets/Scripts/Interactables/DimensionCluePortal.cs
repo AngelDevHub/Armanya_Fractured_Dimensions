@@ -86,7 +86,7 @@ namespace Armanya.Interactables
 
         void OnGUI()
         {
-            if (!showTransitionPanel || GameManager.Instance == null) return;
+            if (!showTransitionPanel || GameManager.Instance == null || UI.ArmanyaCinematicPlayer.IsPlaying) return;
 
             var gm = GameManager.Instance;
             bool allDone = gm.AllCluesCollected;

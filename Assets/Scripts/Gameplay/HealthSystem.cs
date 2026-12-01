@@ -93,8 +93,9 @@ namespace Armanya.Gameplay
         {
             if (IsDead || IsInvulnerable || amount <= 0) return;
 
-            // Inmunidad temporal del jugador únicamente mientras lee los mensajes del inicio del nivel
-            if (StoryDialogueTrigger.IsIntroDialogueActive && GetComponent<Armanya.Player.PlayerController2D>() != null)
+            // Inmunidad temporal del jugador durante cinemáticas o mientras lee los mensajes del inicio del nivel
+            if ((StoryDialogueTrigger.IsIntroDialogueActive || UI.ArmanyaCinematicPlayer.IsPlaying) &&
+                GetComponent<Armanya.Player.PlayerController2D>() != null)
                 return;
 
             currentHealth = Mathf.Max(0, currentHealth - amount);

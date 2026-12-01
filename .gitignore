@@ -60,6 +60,7 @@ Tools/
 *.unitypackage
 *.app
 *.zip
+*.zip.meta
 *.7z
 *.rar
 *.tar.gz

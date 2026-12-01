@@ -23,7 +23,7 @@ namespace Armanya.Gameplay
         {
             // Si no se asignaron a mano, los busca en la escena
             if (generators == null || generators.Length == 0)
-                generators = FindObjectsByType<FractureGenerator>(FindObjectsSortMode.None);
+                generators = FindObjectsByType<FractureGenerator>();
         }
 
         void OnEnable()
@@ -63,7 +63,7 @@ namespace Armanya.Gameplay
 
         void OnGUI()
         {
-            if (!showDebugHud) return;
+            if (!showDebugHud || UI.ArmanyaCinematicPlayer.IsPlaying) return;
             string t = $"Generadores: {RepairedCount} / {TotalCount}" + (AllRepaired ? " (¡COMPLETO!)" : "");
             GUI.Label(new Rect(10, 160, 300, 24), t);
         }

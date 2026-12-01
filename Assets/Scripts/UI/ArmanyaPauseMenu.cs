@@ -47,6 +47,8 @@ namespace Armanya.UI
 
         void Update()
         {
+            if (ArmanyaCinematicPlayer.ShouldBlockGameplayInput) return;
+
             var kb = Keyboard.current;
             if (kb == null) return;
 
@@ -79,6 +81,7 @@ namespace Armanya.UI
         {
             ResumeGame();
             ClearScreenFader();
+            ArmanyaCinematicPlayer.SkipNextLevelIntroOnce = true;
             var scene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(scene.buildIndex);
         }
@@ -97,7 +100,7 @@ namespace Armanya.UI
 
         void ClearScreenFader()
         {
-            var sf = FindFirstObjectByType<ScreenFader>();
+            var sf = FindAnyObjectByType<ScreenFader>();
             if (sf == null) return;
             if (sf.gameOverCanvasGroup != null)
             {
@@ -188,6 +191,8 @@ namespace Armanya.UI
 
         void OnGUI()
         {
+            if (ArmanyaCinematicPlayer.IsPlaying) return;
+
             // Botón visible de Pausa en pantalla (esquina superior derecha, debajo del Puntaje)
             if (!IsPaused)
             {
@@ -216,8 +221,11 @@ namespace Armanya.UI
             GUI.Box(new Rect(0, 0, Screen.width, Screen.height), GUIContent.none, backdropStyle);
 
             // 2. Ventana de Menú de Pausa centrado
+            string activeSceneName = SceneManager.GetActiveScene().name;
+            bool hasLevelCinematic = ArmanyaCinematicPlayer.TryGetLevelCinematic(activeSceneName, out var levelCinematicId);
+
             float panelW = 440f;
-            float panelH = 390f;
+            float panelH = hasLevelCinematic ? 446f : 390f;
             float panelX = (Screen.width - panelW) * 0.5f;
             float panelY = (Screen.height - panelH) * 0.5f;
 
@@ -229,31 +237,45 @@ namespace Armanya.UI
 
             // Botones
             float btnW = 320f;
-            float btnH = 46f;
+            float btnH = 44f;
             float btnX = panelX + (panelW - btnW) * 0.5f;
-            float startY = panelY + 92f;
+            float nextY = panelY + 92f;
             float gap = 12f;
 
             // Botón 1: Reanudar
-            if (GUI.Button(new Rect(btnX, startY, btnW, btnH), "▶  Reanudar Partida [Esc]", primaryBtnStyle))
+            if (GUI.Button(new Rect(btnX, nextY, btnW, btnH), "▶  Reanudar Partida [Esc]", primaryBtnStyle))
             {
                 ResumeGame();
             }
+            nextY += btnH + gap;
+
+            // Botón opcional: Ver Cinemática del Nivel
+            if (hasLevelCinematic)
+            {
+                if (GUI.Button(new Rect(btnX, nextY, btnW, btnH), "🎬  Ver Cinemática del Nivel", secondaryBtnStyle))
+                {
+                    ResumeGame();
+                    ArmanyaCinematicPlayer.Play(levelCinematicId);
+                }
+                nextY += btnH + gap;
+            }
 
             // Botón 2: Reiniciar nivel
-            if (GUI.Button(new Rect(btnX, startY + (btnH + gap), btnW, btnH), "↺  Reiniciar Nivel", secondaryBtnStyle))
+            if (GUI.Button(new Rect(btnX, nextY, btnW, btnH), "↺  Reiniciar Nivel", secondaryBtnStyle))
             {
                 RestartCurrentLevel();
             }
+            nextY += btnH + gap;
 
             // Botón 3: Menú Principal
-            if (GUI.Button(new Rect(btnX, startY + (btnH + gap) * 2, btnW, btnH), "⌂  Menú Principal (Cambiar Héroe)", dangerBtnStyle))
+            if (GUI.Button(new Rect(btnX, nextY, btnW, btnH), "⌂  Menú Principal (Cambiar Héroe)", dangerBtnStyle))
             {
                 ReturnToMainMenu();
             }
+            nextY += btnH + gap;
 
             // Resumen de controles
-            float helpY = startY + (btnH + gap) * 3 + 6f;
+            float helpY = nextY + 4f;
             string controlsText = "A / D: Moverse  |  Espacio: Doble Salto\nJ: Ataque  |  K: Poder Secreto  |  S: Portal";
             GUI.Box(new Rect(btnX, helpY, btnW, 44), controlsText, controlsBoxStyle);
         }

@@ -181,7 +181,7 @@ namespace Armanya.EditorTools
                 }
 
                 // Conectar HealthUI de la escena (HealthCanvas) con el Damageable del jugador
-                var healthUI = Object.FindFirstObjectByType<Gamekit2D.HealthUI>();
+                var healthUI = Object.FindAnyObjectByType<Gamekit2D.HealthUI>();
                 if (healthUI != null && dmg != null)
                 {
                     Undo.RecordObject(healthUI, "Asignar Damageable a HealthUI");

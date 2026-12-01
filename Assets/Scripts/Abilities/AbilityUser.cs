@@ -44,8 +44,9 @@ namespace Armanya.Abilities
 
         protected virtual void Update()
         {
-            // No disparar ni usar habilidades al hacer clic/pulsar teclas durante el diálogo inicial del nivel
-            if (StoryDialogueTrigger.IsIntroDialogueActive) return;
+            // No disparar ni usar habilidades durante cinemáticas o durante el diálogo inicial del nivel
+            if (StoryDialogueTrigger.IsIntroDialogueActive ||
+                Armanya.UI.ArmanyaCinematicPlayer.ShouldBlockGameplayInput) return;
 
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -237,7 +238,7 @@ namespace Armanya.Abilities
 
         void OnGUI()
         {
-            if (!showDebugHud) return;
+            if (!showDebugHud || Armanya.UI.ArmanyaCinematicPlayer.IsPlaying) return;
             // Ubicado en la esquina inferior izquierda para no estorbar los corazones ni la vista
             float yBase = Screen.height - 56f;
             DrawBar(12, yBase,      "[J]", basicAttack, basicReadyTime);

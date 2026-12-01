@@ -99,7 +99,7 @@ namespace Armanya.Gameplay
 
         void OnGUI()
         {
-            if (!playerInside || cachedPlayer == null) return;
+            if (!playerInside || cachedPlayer == null || UI.ArmanyaCinematicPlayer.IsPlaying) return;
             if (string.IsNullOrEmpty(targetSceneName) && targetDestination == null) return;
 
             Vector3 screenPos = Camera.main != null

@@ -44,7 +44,7 @@ namespace Armanya.Gameplay
         void Start()
         {
             if (cameraFollow == null)
-                cameraFollow = FindFirstObjectByType<CameraSystem.CameraFollow2D>();
+                cameraFollow = FindAnyObjectByType<CameraSystem.CameraFollow2D>();
 
             if (!HasAnyHero())
             {
@@ -63,6 +63,8 @@ namespace Armanya.Gameplay
 
         void Update()
         {
+            if (UI.ArmanyaCinematicPlayer.ShouldBlockGameplayInput) return;
+
             var kb = Keyboard.current;
             if (kb == null) return;
 
@@ -133,7 +135,7 @@ namespace Armanya.Gameplay
 
         void OnGUI()
         {
-            if (!showDebugHud || CurrentIndex < 0) return;
+            if (!showDebugHud || CurrentIndex < 0 || UI.ArmanyaCinematicPlayer.IsPlaying) return;
 
             if (tagBoxActive == null)
             {

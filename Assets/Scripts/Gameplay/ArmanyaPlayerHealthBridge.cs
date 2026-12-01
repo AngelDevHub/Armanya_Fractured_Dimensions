@@ -89,7 +89,7 @@ namespace Armanya.Gameplay
             ComputeDynamicFallLimit();
 
             // Desvanecer entrada si venimos de un reload / GameOver (solo si ya existe un ScreenFader)
-            var existingFader = FindFirstObjectByType<ScreenFader>();
+            var existingFader = FindAnyObjectByType<ScreenFader>();
             if (existingFader != null)
             {
                 StartCoroutine(ScreenFader.FadeSceneIn());
@@ -101,7 +101,7 @@ namespace Armanya.Gameplay
             float lowestY = transform.position.y - 25f;
             bool foundTilemap = false;
 
-            var tilemaps = FindObjectsByType<UnityEngine.Tilemaps.TilemapCollider2D>(FindObjectsSortMode.None);
+            var tilemaps = FindObjectsByType<UnityEngine.Tilemaps.TilemapCollider2D>();
             foreach (var tm in tilemaps)
             {
                 if (tm == null) continue;
@@ -113,7 +113,7 @@ namespace Armanya.Gameplay
                 }
             }
 
-            var composites = FindObjectsByType<CompositeCollider2D>(FindObjectsSortMode.None);
+            var composites = FindObjectsByType<CompositeCollider2D>();
             foreach (var comp in composites)
             {
                 if (comp == null) continue;
@@ -153,7 +153,7 @@ namespace Armanya.Gameplay
         {
             if (healthUI == null)
             {
-                healthUI = Object.FindFirstObjectByType<HealthUI>();
+                healthUI = Object.FindAnyObjectByType<HealthUI>();
             }
 
             if (healthUI != null && damageable != null)
@@ -248,7 +248,7 @@ namespace Armanya.Gameplay
             CustomizeGameOverVisuals();
 
             // 3. Fundido con pantalla GAME OVER (solo si existe ScreenFader en la escena)
-            var existingFader = FindFirstObjectByType<ScreenFader>();
+            var existingFader = FindAnyObjectByType<ScreenFader>();
             if (existingFader != null)
             {
                 yield return StartCoroutine(ScreenFader.FadeSceneOut(ScreenFader.FadeType.GameOver));
@@ -262,7 +262,7 @@ namespace Armanya.Gameplay
 
         void CustomizeGameOverVisuals()
         {
-            var sf = FindFirstObjectByType<ScreenFader>();
+            var sf = FindAnyObjectByType<ScreenFader>();
             if (sf == null || sf.gameOverCanvasGroup == null) return;
 
             Sprite heroSprite = null;
@@ -296,7 +296,7 @@ namespace Armanya.Gameplay
 
         void OnGUI()
         {
-            if (!showGameOverButtons) return;
+            if (!showGameOverButtons || UI.ArmanyaCinematicPlayer.IsPlaying) return;
 
             GUI.depth = -100;
 
@@ -326,6 +326,7 @@ namespace Armanya.Gameplay
                 showGameOverButtons = false;
                 Time.timeScale = 1f;
                 ResetScreenFader();
+                UI.ArmanyaCinematicPlayer.SkipNextLevelIntroOnce = true;
                 var activeScene = SceneManager.GetActiveScene();
                 SceneManager.LoadScene(activeScene.buildIndex);
             }
@@ -336,8 +337,9 @@ namespace Armanya.Gameplay
                 Time.timeScale = 1f;
                 ResetScreenFader();
 
-                if (Application.CanStreamedLevelBeLoaded("Menu_Inicio"))
-                    SceneManager.LoadScene("Menu_Inicio");
+                string targetMenu = string.IsNullOrEmpty(menuSceneName) ? "Menu_Inicio" : menuSceneName;
+                if (Application.CanStreamedLevelBeLoaded(targetMenu))
+                    SceneManager.LoadScene(targetMenu);
                 else if (GameManager.Instance != null)
                     GameManager.Instance.LoadMenu();
                 else
@@ -347,7 +349,7 @@ namespace Armanya.Gameplay
 
         void ResetScreenFader()
         {
-            var sf = FindFirstObjectByType<ScreenFader>();
+            var sf = FindAnyObjectByType<ScreenFader>();
             if (sf == null) return;
             if (sf.gameOverCanvasGroup != null)
             {

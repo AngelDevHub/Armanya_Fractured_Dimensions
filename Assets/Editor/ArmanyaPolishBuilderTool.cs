@@ -105,7 +105,7 @@ namespace Armanya.EditorTools
             }
 
             // Asegurar CinemachineImpulseSource en la cámara para Camera Shake (Game Feel)
-            var camFollow = Object.FindFirstObjectByType<CameraFollow2D>();
+            var camFollow = Object.FindAnyObjectByType<CameraFollow2D>();
             if (camFollow != null && camFollow.GetComponent<CinemachineImpulseSource>() == null)
             {
                 Undo.AddComponent<CinemachineImpulseSource>(camFollow.gameObject);
