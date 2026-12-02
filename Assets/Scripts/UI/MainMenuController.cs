@@ -182,6 +182,7 @@ namespace Armanya.UI
         }
 
         GUIStyle replayIntroBtnStyle;
+        GUIStyle menuHelpBoxStyle;
 
         void OnGUI()
         {
@@ -196,11 +197,31 @@ namespace Armanya.UI
                     alignment = TextAnchor.MiddleCenter,
                     normal = { textColor = new Color(0.85f, 0.96f, 1f, 1f) }
                 };
+
+                menuHelpBoxStyle = new GUIStyle(GUI.skin.box)
+                {
+                    fontSize = 12,
+                    wordWrap = true,
+                    alignment = TextAnchor.MiddleLeft,
+                    padding = new RectOffset(12, 12, 6, 6),
+                    normal = { textColor = new Color(0.95f, 0.96f, 0.85f, 0.96f) }
+                };
             }
 
             if (GUI.Button(new Rect(Screen.width - 175f, 16f, 158f, 32f), "🎬 Ver Intro", replayIntroBtnStyle))
             {
                 PlayIntroBeforeMenu();
+            }
+
+            // Texto de ayuda inferior en el Menú Principal (sin estorbar el botón de Reiniciar Progreso a la derecha)
+            float helpW = Mathf.Min(760f, Screen.width - 250f);
+            float helpH = 44f;
+            if (helpW > 260f)
+            {
+                GUI.Box(
+                    new Rect(16f, Screen.height - helpH - 12f, helpW, helpH),
+                    "💡 AYUDA: En cada dimensión reúne las 3 Llaves para desbloquear el Portal, y busca los objetos especiales (y usa [K]) para descubrir las 3 pistas que llevan a la respuesta y abren las Ruinas Finales.",
+                    menuHelpBoxStyle);
             }
         }
     }

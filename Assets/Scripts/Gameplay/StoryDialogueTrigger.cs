@@ -54,7 +54,37 @@ namespace Armanya.Gameplay
         {
             IsIntroDialogueActive = false;
             if (showAtLevelStart && lines != null && lines.Length > 0)
+            {
+                AppendMissionHelpLineIfNeeded();
                 StartCoroutine(ShowDelayed());
+            }
+        }
+
+        void AppendMissionHelpLineIfNeeded()
+        {
+            string sn = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLowerInvariant();
+            if (sn.Contains("ruinas") || sn.Contains("level4")) return;
+
+            foreach (var l in lines)
+            {
+                if (l != null && !string.IsNullOrEmpty(l.message) &&
+                    l.message.IndexOf("3 Llaves", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return;
+            }
+
+            string specialClue = "la Bitácora Hídrica";
+            if (sn.Contains("caos") || sn.Contains("level2")) specialClue = "el Manifiesto Roto";
+            else if (sn.Contains("nexo") || sn.Contains("level3")) specialClue = "la Consola Central";
+
+            var extended = new DialogueLine[lines.Length + 1];
+            Array.Copy(lines, extended, lines.Length);
+            extended[lines.Length] = new DialogueLine
+            {
+                speakerName = "GUÍA DE ARMANYA (AYUDA)",
+                speakerPortrait = lines[0] != null ? lines[0].speakerPortrait : null,
+                message = $"OBJETIVO: Reúne las 3 Llaves Dimensionales para desbloquear el Portal. Además, busca {specialClue} y activa los objetos especiales con [K] para descubrir las pistas que te llevarán a la respuesta de la Fractura. (Pulsa [H] para ver u ocultar la ayuda)."
+            };
+            lines = extended;
         }
 
         IEnumerator ShowDelayed()

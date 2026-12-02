@@ -43,6 +43,9 @@ namespace Armanya.Interactables
         float popupUntil;
         string activePopupText;
         static GUIStyle popupStyle;
+        static GUIStyle nearbyHintStyle;
+        Transform cachedPlayer;
+        float nextPlayerScanTime;
 
         void Awake()
         {
@@ -113,7 +116,51 @@ namespace Armanya.Interactables
 
         void OnGUI()
         {
-            if (Time.time > popupUntil || string.IsNullOrEmpty(activePopupText) || UI.ArmanyaCinematicPlayer.IsPlaying) return;
+            if (UI.ArmanyaCinematicPlayer.IsPlaying) return;
+            if (UI.ArmanyaPauseMenu.Instance != null && UI.ArmanyaPauseMenu.Instance.IsPaused) return;
+
+            // Texto de ayuda contextual al acercarse a un objeto especial aún dañado
+            if (!isRestored && !StoryDialogueTrigger.IsIntroDialogueActive)
+            {
+                if ((cachedPlayer == null || !cachedPlayer.gameObject.activeInHierarchy) && Time.time >= nextPlayerScanTime)
+                {
+                    nextPlayerScanTime = Time.time + 0.5f;
+                    var pc = FindAnyObjectByType<Player.PlayerController2D>();
+                    cachedPlayer = pc != null ? pc.transform : null;
+                }
+
+                if (cachedPlayer != null && (cachedPlayer.position - transform.position).sqrMagnitude <= 25f)
+                {
+                    Camera cam = Camera.main;
+                    if (cam != null)
+                    {
+                        Vector3 sp = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.4f);
+                        if (sp.z > 0f)
+                        {
+                            if (nearbyHintStyle == null)
+                            {
+                                nearbyHintStyle = new GUIStyle(GUI.skin.box)
+                                {
+                                    fontSize = 12,
+                                    fontStyle = FontStyle.Bold,
+                                    wordWrap = true,
+                                    alignment = TextAnchor.MiddleCenter,
+                                    normal = { textColor = new Color(0.65f, 1f, 0.85f, 1f) }
+                                };
+                            }
+
+                            string hint = "⚡ Objeto Especial — Pulsa [K] para activarlo y abrir paso a las pistas";
+                            float hw = 390f;
+                            float hh = 28f;
+                            float hx = Mathf.Clamp(sp.x - hw * 0.5f, 10f, Screen.width - hw - 10f);
+                            float hy = Mathf.Clamp(Screen.height - sp.y - hh, 10f, Screen.height - hh - 10f);
+                            GUI.Box(new Rect(hx, hy, hw, hh), hint, nearbyHintStyle);
+                        }
+                    }
+                }
+            }
+
+            if (Time.time > popupUntil || string.IsNullOrEmpty(activePopupText)) return;
 
             if (popupStyle == null)
             {

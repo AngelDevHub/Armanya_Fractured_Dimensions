@@ -224,8 +224,8 @@ namespace Armanya.UI
             string activeSceneName = SceneManager.GetActiveScene().name;
             bool hasLevelCinematic = ArmanyaCinematicPlayer.TryGetLevelCinematic(activeSceneName, out var levelCinematicId);
 
-            float panelW = 440f;
-            float panelH = hasLevelCinematic ? 446f : 390f;
+            float panelW = 460f;
+            float panelH = hasLevelCinematic ? 506f : 450f;
             float panelX = (Screen.width - panelW) * 0.5f;
             float panelY = (Screen.height - panelH) * 0.5f;
 
@@ -236,11 +236,11 @@ namespace Armanya.UI
             GUI.Label(new Rect(panelX, panelY + 54, panelW, 22), "Armanya: Fractured Dimensions", subtitleStyle);
 
             // Botones
-            float btnW = 320f;
-            float btnH = 44f;
+            float btnW = 360f;
+            float btnH = 42f;
             float btnX = panelX + (panelW - btnW) * 0.5f;
-            float nextY = panelY + 92f;
-            float gap = 12f;
+            float nextY = panelY + 90f;
+            float gap = 11f;
 
             // Botón 1: Reanudar
             if (GUI.Button(new Rect(btnX, nextY, btnW, btnH), "▶  Reanudar Partida [Esc]", primaryBtnStyle))
@@ -274,10 +274,22 @@ namespace Armanya.UI
             }
             nextY += btnH + gap;
 
+            // Recordatorio de objetivos (llaves -> portal y objetos especiales -> pistas)
+            var goalStyle = new GUIStyle(controlsBoxStyle)
+            {
+                wordWrap = true,
+                padding = new RectOffset(8, 8, 4, 4),
+                normal = { textColor = new Color(1f, 0.94f, 0.65f, 0.95f) }
+            };
+            string missionHint =
+                "💡 Consigue las 3 Llaves para desbloquear el Portal.\n" +
+                "Busca objetos especiales (y usa [K]) para descubrir las pistas hacia la respuesta.";
+            GUI.Box(new Rect(btnX, nextY + 2f, btnW, 46f), missionHint, goalStyle);
+
             // Resumen de controles
-            float helpY = nextY + 4f;
-            string controlsText = "A / D: Moverse  |  Espacio: Doble Salto\nJ: Ataque  |  K: Poder Secreto  |  S: Portal";
-            GUI.Box(new Rect(btnX, helpY, btnW, 44), controlsText, controlsBoxStyle);
+            float helpY = nextY + 54f;
+            string controlsText = "A / D: Moverse  |  Espacio: Doble Salto  |  H: Ayuda\nJ: Ataque  |  K: Poder Secreto  |  S: Portal";
+            GUI.Box(new Rect(btnX, helpY, btnW, 44f), controlsText, controlsBoxStyle);
         }
     }
 }

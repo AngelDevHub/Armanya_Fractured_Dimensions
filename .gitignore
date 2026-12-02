@@ -64,7 +64,7 @@ Tools/
 *.7z
 *.rar
 *.tar.gz
-JuegoWebGL/
+JuegoWebGL*/
 [Bb]uild*/
 [Ee]xport*/
 

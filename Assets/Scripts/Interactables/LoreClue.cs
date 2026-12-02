@@ -34,6 +34,9 @@ namespace Armanya.Interactables
         Vector3 startPos;
         Vector3 baseScale;
         bool collected;
+        Transform cachedPlayer;
+        float nextPlayerScanTime;
+        static GUIStyle hintBoxStyle;
 
         void Awake()
         {
@@ -78,11 +81,20 @@ namespace Armanya.Interactables
                 else
                 {
                     // Pista Narrativa Principal (aparte de las 3 llaves): guarda progreso y abre diálogo
-                    if (GameManager.Instance != null)
-                        GameManager.Instance.CollectClue(storyClueId);
+                    if (GameManager.Instance == null)
+                    {
+                        var gmGo = new GameObject("GameManager");
+                        gmGo.AddComponent<GameManager>();
+                    }
+
+                    GameManager.Instance.CollectClue(storyClueId);
+                    int cluesFound = GameManager.Instance.CollectedCluesCount;
 
                     GameSession.AddPoints(350, $"Pista Principal: {clueName}");
-                    GameSession.ShowPickupNotification($"★ PISTA: {clueName.ToUpper()} ★", new Color(0.45f, 0.95f, 1f, 1f), 3.0f);
+                    GameSession.ShowPickupNotification(
+                        $"📜 ¡PISTA DESCUBIERTA: {clueName.ToUpper()}! ({cluesFound}/3 hacia la respuesta)",
+                        new Color(0.45f, 0.95f, 1f, 1f),
+                        3.4f);
 
                     if (dialogueMessages != null && dialogueMessages.Length > 0)
                     {
@@ -115,6 +127,53 @@ namespace Armanya.Interactables
                 // Ocultar y destruir
                 Destroy(gameObject);
             }
+        }
+
+        void OnGUI()
+        {
+            if (collected || UI.ArmanyaCinematicPlayer.IsPlaying || StoryDialogueTrigger.IsIntroDialogueActive) return;
+            if (UI.ArmanyaPauseMenu.Instance != null && UI.ArmanyaPauseMenu.Instance.IsPaused) return;
+
+            if ((cachedPlayer == null || !cachedPlayer.gameObject.activeInHierarchy) && Time.time >= nextPlayerScanTime)
+            {
+                nextPlayerScanTime = Time.time + 0.5f;
+                var pc = FindAnyObjectByType<Player.PlayerController2D>();
+                cachedPlayer = pc != null ? pc.transform : null;
+            }
+            if (cachedPlayer == null) return;
+
+            float maxDist = countsAsHudKey ? 4.5f : 6.0f;
+            if ((cachedPlayer.position - transform.position).sqrMagnitude > maxDist * maxDist) return;
+
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector3 sp = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.15f);
+            if (sp.z < 0f) return;
+
+            if (hintBoxStyle == null)
+            {
+                hintBoxStyle = new GUIStyle(GUI.skin.box)
+                {
+                    fontSize = 12,
+                    fontStyle = FontStyle.Bold,
+                    wordWrap = true,
+                    alignment = TextAnchor.MiddleCenter
+                };
+            }
+
+            hintBoxStyle.normal.textColor = countsAsHudKey
+                ? new Color(1f, 0.92f, 0.4f, 1f)
+                : new Color(0.55f, 0.96f, 1f, 1f);
+
+            string hint = countsAsHudKey
+                ? "🔑 Llave Dimensional (consigue 3 para el Portal)"
+                : $"📜 Objeto Especial: {clueName} — Tócalo para descubrir la pista";
+
+            float w = countsAsHudKey ? 295f : 360f;
+            float h = 28f;
+            float x = Mathf.Clamp(sp.x - w * 0.5f, 10f, Screen.width - w - 10f);
+            float y = Mathf.Clamp(Screen.height - sp.y - h, 10f, Screen.height - h - 10f);
+            GUI.Box(new Rect(x, y, w, h), hint, hintBoxStyle);
         }
     }
 }

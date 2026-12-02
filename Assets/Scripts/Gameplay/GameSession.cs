@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Gamekit2D;
 
 namespace Armanya.Gameplay
@@ -31,6 +33,11 @@ namespace Armanya.Gameplay
         Color popupColor = Color.white;
         float popupTimer;
         float popupDuration = 2.2f;
+
+        // Panel de ayuda y objetivos en pantalla (alternable con tecla H)
+        bool showHelpPanel = true;
+        GUIStyle helpBoxStyle;
+        GUIStyle helpToggleBtnStyle;
 
         /// <summary>Suma puntos al marcador global (o local si se prueba la escena directamente).</summary>
         public static void AddPoints(int points, string reason = "")
@@ -171,29 +178,52 @@ namespace Armanya.Gameplay
         {
             if (popupTimer > 0f)
                 popupTimer -= Time.unscaledDeltaTime;
+
+            if (!UI.ArmanyaCinematicPlayer.ShouldBlockGameplayInput)
+            {
+                var kb = Keyboard.current;
+                if (kb != null && kb.hKey.wasPressedThisFrame)
+                    showHelpPanel = !showHelpPanel;
+            }
         }
 
         /// <summary>Cambia qué héroe está activo (lo llama el TagTeamManager al alternar).</summary>
         public void SetPlayerHealth(Player.PlayerHealth health) => cachedPlayerHealth = health;
 
-        /// <summary>Añade una pista de lore al contador del nivel, marca el icono superior derecho y otorga puntos.</summary>
+        /// <summary>Añade una llave dimensional al contador del nivel, marca el icono superior derecho y otorga puntos.</summary>
         public void CollectLoreClue(string clueTitle = "")
         {
             CurrentClues = Mathf.Min(totalCluesInLevel, CurrentClues + 1);
-            AddPoints(250, string.IsNullOrEmpty(clueTitle) ? "Pista de Lore" : clueTitle);
+            AddPoints(250, string.IsNullOrEmpty(clueTitle) ? "Llave Dimensional" : clueTitle);
             SyncKeyUI();
 
-            string label = string.IsNullOrEmpty(clueTitle) ? "Pista de Lore" : clueTitle;
-            ShowPickupNotification($"★ {label} ({CurrentClues}/{totalCluesInLevel}) ★", new Color(1f, 0.9f, 0.25f, 1f), 2.5f);
+            string label = string.IsNullOrEmpty(clueTitle) ? "Llave Dimensional" : clueTitle;
+            bool allKeysCollected = CurrentClues >= totalCluesInLevel;
+
+            if (allKeysCollected)
+            {
+                ShowPickupNotification(
+                    $"🔓 ¡{CurrentClues}/{totalCluesInLevel} LLAVES! Portal Dimensional DESBLOQUEADO",
+                    new Color(0.35f, 1f, 0.78f, 1f),
+                    3.6f);
+            }
+            else
+            {
+                int remaining = totalCluesInLevel - CurrentClues;
+                ShowPickupNotification(
+                    $"🔑 {label} ({CurrentClues}/{totalCluesInLevel}) — Falta{(remaining == 1 ? "" : "n")} {remaining} para abrir el Portal",
+                    new Color(1f, 0.9f, 0.25f, 1f),
+                    2.8f);
+            }
 
             string info = string.IsNullOrEmpty(clueTitle) ? "" : $" (\"{clueTitle}\")";
-            Debug.Log($"[Lore] ¡Pista de Lore recogida!{info} -> Progreso: {CurrentClues}/{totalCluesInLevel}");
+            Debug.Log($"[Llaves] ¡Llave recogida!{info} -> Progreso: {CurrentClues}/{totalCluesInLevel}");
 
             OnClueCollected?.Invoke(CurrentClues, totalCluesInLevel);
 
-            if (CurrentClues >= totalCluesInLevel)
+            if (allKeysCollected)
             {
-                Debug.Log("[Lore] ★ ¡Todas las pistas de lore de esta dimensión han sido recuperadas! ★");
+                Debug.Log("[Llaves] 🔓 ¡Todas las llaves del nivel reunidas! El Portal Dimensional ha sido desbloqueado.");
             }
         }
 
@@ -223,7 +253,14 @@ namespace Armanya.Gameplay
                 GUI.Box(new Rect(Screen.width - 195, 92, 180, 28), $"Puntaje: {CurrentScore} pts  ", scoreStyle);
             }
 
-            // 2. Aviso visual llamativo al recoger vida, orbes o pistas
+            // 2. Panel de Ayuda y Objetivos en esquina superior izquierda (debajo de los corazones)
+            bool pauseOpen = UI.ArmanyaPauseMenu.Instance != null && UI.ArmanyaPauseMenu.Instance.IsPaused;
+            if (!pauseOpen)
+            {
+                DrawMissionHelpHud();
+            }
+
+            // 3. Aviso visual llamativo al recoger vida, orbes, llaves o pistas
             if (popupTimer > 0f && !string.IsNullOrEmpty(popupText))
             {
                 float alpha = Mathf.Clamp01(popupTimer / Mathf.Min(0.6f, popupDuration));
@@ -234,20 +271,106 @@ namespace Armanya.Gameplay
 
                 var boxStyle = new GUIStyle(GUI.skin.box)
                 {
-                    fontSize = 20,
+                    fontSize = 18,
                     fontStyle = FontStyle.Bold,
+                    wordWrap = true,
                     alignment = TextAnchor.MiddleCenter,
+                    padding = new RectOffset(14, 14, 6, 6),
                     normal = { textColor = popupColor }
                 };
 
-                float w = 380f;
-                float h = 44f;
+                float w = Mathf.Min(560f, Screen.width - 40f);
+                float h = 50f;
                 float x = (Screen.width - w) * 0.5f;
                 float y = 95f - rise;
                 GUI.Box(new Rect(x, y, w, h), popupText, boxStyle);
 
                 GUI.color = prevColor;
             }
+        }
+
+        void DrawMissionHelpHud()
+        {
+            if (helpToggleBtnStyle == null)
+            {
+                helpToggleBtnStyle = new GUIStyle(GUI.skin.button)
+                {
+                    fontSize = 12,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleLeft,
+                    padding = new RectOffset(10, 8, 2, 2),
+                    normal = { textColor = new Color(0.85f, 0.96f, 1f, 1f) }
+                };
+
+                helpBoxStyle = new GUIStyle(GUI.skin.box)
+                {
+                    fontSize = 12,
+                    wordWrap = true,
+                    alignment = TextAnchor.UpperLeft,
+                    padding = new RectOffset(10, 10, 8, 8),
+                    normal = { textColor = new Color(0.94f, 0.97f, 1f, 0.95f) }
+                };
+            }
+
+            float x = 14f;
+            float y = 76f;
+
+            string toggleLabel = showHelpPanel ? "▼ Ayuda de Misión [H]" : "▶ Mostrar Ayuda [H]";
+            if (GUI.Button(new Rect(x, y, 178f, 24f), toggleLabel, helpToggleBtnStyle))
+            {
+                showHelpPanel = !showHelpPanel;
+            }
+
+            if (!showHelpPanel) return;
+
+            string sn = SceneManager.GetActiveScene().name.ToLowerInvariant();
+            bool isFinalLevel = sn.Contains("ruinas") || sn.Contains("level4");
+
+            string helpText;
+            float boxW = Mathf.Min(360f, Screen.width * 0.42f);
+            float boxH;
+
+            if (isFinalLevel)
+            {
+                helpText =
+                    "• Alterna héroes con [1] Angus, [2] Anya y [3] Aleek.\n" +
+                    "• Usa tu Poder Secreto [K] en los 3 Generadores de Fractura para neutralizar a Ankea y restaurar Armanya.";
+                boxH = 56f;
+            }
+            else
+            {
+                bool allKeys = CurrentClues >= totalCluesInLevel;
+                string keyLine = allKeys
+                    ? $"🔓 Llaves ({CurrentClues}/{totalCluesInLevel}): ¡Portal desbloqueado! Pulsa [S] frente al Portal."
+                    : $"🔑 Llaves ({CurrentClues}/{totalCluesInLevel}): Consigue todas las llaves para desbloquear el Portal.";
+
+                LoreClueId levelClueId = LoreClueId.BitacoraHidrica;
+                string specialObjName = "Bitácora Hídrica";
+                if (sn.Contains("caos") || sn.Contains("level2"))
+                {
+                    levelClueId = LoreClueId.ManifiestoRoto;
+                    specialObjName = "Manifiesto Roto";
+                }
+                else if (sn.Contains("nexo") || sn.Contains("level3"))
+                {
+                    levelClueId = LoreClueId.ConsolaCentral;
+                    specialObjName = "Consola Central";
+                }
+
+                bool hasClue = GameManager.Instance != null && GameManager.Instance.HasClue(levelClueId);
+                int totalGlobalClues = GameManager.Instance != null ? GameManager.Instance.CollectedCluesCount : 0;
+
+                string clueLine = hasClue
+                    ? $"✓ Pista descubierta: {specialObjName} ({totalGlobalClues}/3 hacia la respuesta)."
+                    : $"📜 Objeto especial: Busca {specialObjName} para descubrir la pista que lleva a la respuesta.";
+
+                string powerLine = "⚡ Usa [K] en objetos especiales dañados para abrir caminos y encontrar llaves y pistas.";
+
+                helpText = $"{keyLine}\n{clueLine}\n{powerLine}";
+                boxH = 98f;
+            }
+
+            GUI.Box(new Rect(x, y + 26f, boxW, boxH), helpText, helpBoxStyle);
         }
     }
 }
