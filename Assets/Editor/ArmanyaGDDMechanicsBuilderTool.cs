@@ -32,7 +32,7 @@ namespace Armanya.EditorTools
         const string AnkeaPrefabPath = "Assets/Prefabs/Monsters/Ankea_Boss.prefab";
         const string PortalPrefabPath = "Assets/Prefabs/Interactables/Armanya_DimensionPortal.prefab";
 
-        [MenuItem("Armanya/GDD 100%/Instalar TODO (Niveles 1-3 + Tag-Team Nivel 4)", false, 200)]
+        // [MenuItem("Armanya/GDD 100%/Instalar TODO (Niveles 1-3 + Tag-Team Nivel 4)", false, 200)]
         public static void InstallAllGDDMechanics()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -61,7 +61,7 @@ namespace Armanya.EditorTools
             );
         }
 
-        [MenuItem("Armanya/GDD 100%/1. Nivel 1 - Bomba de Agua, Raíces y Viento", false, 210)]
+        // [MenuItem("Armanya/GDD 100%/1. Nivel 1 - Bomba de Agua, Raíces y Viento", false, 210)]
         public static void InstallLevel1Mechanics()
         {
             var scene = EditorSceneManager.OpenScene(Level1Path, OpenSceneMode.Single);
@@ -105,7 +105,7 @@ namespace Armanya.EditorTools
             Debug.Log("[Armanya GDD] Nivel 1 (Grieta Árida) actualizado con Bomba de Agua, Raíces y Viento.");
         }
 
-        [MenuItem("Armanya/GDD 100%/2. Nivel 2 - Candado Acústico y Barricada", false, 211)]
+        // [MenuItem("Armanya/GDD 100%/2. Nivel 2 - Candado Acústico y Barricada", false, 211)]
         public static void InstallLevel2Mechanics()
         {
             var scene = EditorSceneManager.OpenScene(Level2Path, OpenSceneMode.Single);
@@ -137,7 +137,7 @@ namespace Armanya.EditorTools
             Debug.Log("[Armanya GDD] Nivel 2 (Distrito Caos) actualizado con Candado Acústico y Barricada.");
         }
 
-        [MenuItem("Armanya/GDD 100%/3. Nivel 3 - Consola Orbital y Compuerta Láser", false, 212)]
+        // [MenuItem("Armanya/GDD 100%/3. Nivel 3 - Consola Orbital y Compuerta Láser", false, 212)]
         public static void InstallLevel3Mechanics()
         {
             var scene = EditorSceneManager.OpenScene(Level3Path, OpenSceneMode.Single);
@@ -169,7 +169,7 @@ namespace Armanya.EditorTools
             Debug.Log("[Armanya GDD] Nivel 3 (Nexo Orbital) actualizado con Consola Orbital y Compuerta Láser.");
         }
 
-        [MenuItem("Armanya/GDD 100%/4. Nivel 4 - Configurar Tag-Team (1,2,3) y Ankea Boss", false, 213)]
+        // [MenuItem("Armanya/GDD 100%/4. Nivel 4 - Configurar Tag-Team (1,2,3) y Ankea Boss", false, 213)]
         public static void InstallLevel4TagTeamAndBoss()
         {
             var scene = EditorSceneManager.OpenScene(Level4Path, OpenSceneMode.Single);
@@ -267,7 +267,7 @@ namespace Armanya.EditorTools
             Debug.Log("[Armanya GDD] Nivel 4 (Ruinas Finales) configurado con Tag-Team [1] Angus, [2] Anya, [3] Aleek y Ankea Boss.");
         }
 
-        [MenuItem("Armanya/GDD 100%/5. Colocar Portal Dimensional en Niveles 1, 2 y 3", false, 214)]
+        // [MenuItem("Armanya/GDD 100%/5. Colocar Portal Dimensional en Niveles 1, 2 y 3", false, 214)]
         public static void InstallPortalsInLevels123()
         {
             if (EditorApplication.isPlaying)
@@ -306,7 +306,7 @@ namespace Armanya.EditorTools
             );
         }
 
-        [MenuItem("Armanya/GDD 100%/Colocar Portal AQUÍ (Escena Actual)", false, 215)]
+        // [MenuItem("Armanya/GDD 100%/Colocar Portal AQUÍ (Escena Actual)", false, 215)]
         public static void PlacePortalInCurrentScene()
         {
             if (EditorApplication.isPlaying)
@@ -346,7 +346,7 @@ namespace Armanya.EditorTools
             );
         }
 
-        [MenuItem("Armanya/GDD 100%/Desbloquear Puertas Viejas 2DGamekit (Escena Actual)", false, 216)]
+        // [MenuItem("Armanya/GDD 100%/Desbloquear Puertas Viejas 2DGamekit (Escena Actual)", false, 216)]
         public static void UnlockLegacy2DGamekitDoors()
         {
             if (EditorApplication.isPlaying)
@@ -392,7 +392,7 @@ namespace Armanya.EditorTools
             );
         }
 
-        [MenuItem("Armanya/GDD 100%/6. Separar Pistas Principales (Diálogo) + 3 Llaves en Niveles 1-3", false, 217)]
+        // [MenuItem("Armanya/GDD 100%/6. Separar Pistas Principales (Diálogo) + 3 Llaves en Niveles 1-3", false, 217)]
         public static void SeparateStoryCluesAndThreeKeys()
         {
             if (EditorApplication.isPlaying)

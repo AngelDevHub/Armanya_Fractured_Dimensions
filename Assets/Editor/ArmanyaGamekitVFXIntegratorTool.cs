@@ -49,7 +49,7 @@ namespace Armanya.EditorTools
             "Assets/Scenes/Biomes/Level4_RuinasFinales.unity"
         };
 
-        [MenuItem("Armanya/5. Integrar Proyectiles, VFX y Portales de 2DGamekit")]
+        // [MenuItem("Armanya/5. Integrar Proyectiles, VFX y Portales de 2DGamekit")]
         public static void IntegrateAllGamekitVisuals()
         {
             Directory.CreateDirectory(ProjectilesOutFolder);

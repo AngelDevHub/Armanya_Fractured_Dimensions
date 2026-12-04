@@ -14,7 +14,7 @@ namespace Armanya.EditorTools
         const string SourceDir = "Assets/Videos";
         const string TargetDir = "Assets/StreamingAssets/Videos";
 
-        [MenuItem("Armanya/4. Sincronizar Videos a StreamingAssets (WebGL y Builds)")]
+        // [MenuItem("Armanya/4. Sincronizar Videos a StreamingAssets (WebGL y Builds)")]
         public static void SyncVideosToStreamingAssets()
         {
             if (!Directory.Exists(SourceDir))

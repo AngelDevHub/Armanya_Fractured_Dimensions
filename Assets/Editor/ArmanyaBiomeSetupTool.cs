@@ -41,7 +41,7 @@ namespace Armanya.EditorTools
 
         const string TempMigrationScenePath = "Assets/Scenes/Biomes/_TempZoneMigration.unity";
 
-        [MenuItem("Armanya/1. Reconstruir los 4 Niveles (Héroes, Monstruos, Vidas y GameOver)")]
+        // [MenuItem("Armanya/1. Reconstruir los 4 Niveles (Héroes, Monstruos, Vidas y GameOver)")]
         public static void RebuildAllLevels()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -60,7 +60,7 @@ namespace Armanya.EditorTools
             Debug.Log("[Armanya] ¡Listo! Los 4 niveles tienen héroe, monstruos, pistas, vidas, Game Over y diálogos.");
         }
 
-        [MenuItem("Armanya/2. Reconstruir SOLO la Escena Abierta")]
+        // [MenuItem("Armanya/2. Reconstruir SOLO la Escena Abierta")]
         public static void RebuildActiveScene()
         {
             // Evitar duplicados si se ejecuta dos veces
@@ -77,7 +77,7 @@ namespace Armanya.EditorTools
             ArmanyaSpriteSetupTool.SetupStoryDialoguesInScene();           // 13
         }
 
-        [MenuItem("Armanya/4. Cambiar Mapas a Zonas de 2DGamekit (Conservando Todo)")]
+        // [MenuItem("Armanya/4. Cambiar Mapas a Zonas de 2DGamekit (Conservando Todo)")]
         public static void MigrateBiomesToGamekitZones()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

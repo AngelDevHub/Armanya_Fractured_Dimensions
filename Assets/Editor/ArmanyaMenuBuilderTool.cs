@@ -123,7 +123,7 @@ namespace Armanya.EditorTools
             Debug.Log("[Armanya] ¡Escena 'Menu_Inicio' creada y Build Settings ordenado (0..4)!");
         }
 
-        [MenuItem("Armanya/3. Actualizar Build Settings (Menú + 4 Niveles)")]
+        // [MenuItem("Armanya/3. Actualizar Build Settings (Menú + 4 Niveles)")]
         public static void ConfigureBuildSettings()
         {
             var list = new List<EditorBuildSettingsScene>();
